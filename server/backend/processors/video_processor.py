@@ -50,12 +50,23 @@ class VideoProcessor:
                 if progress_callback:
                     progress_callback(d)
 
+            # Custom logger to redirect yt-dlp output to stderr or suppress it
+            class YdlLogger:
+                def debug(self, msg):
+                    pass
+                def warning(self, msg):
+                    logger.warning(f"[yt-dlp] {msg}")
+                def error(self, msg):
+                    logger.error(f"[yt-dlp] {msg}")
+
             ydl_opts = {
                 'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best',
                 'outtmpl': output_template,
                 'quiet': True,
                 'no_warnings': True,
                 'noplaylist': True,
+                'noprogress': True, # Explicitly disable progress bar output to stdout
+                'logger': YdlLogger(), # Redirect logs to avoid stdout pollution
                 'progress_hooks': [_progress_hook],
             }
             
