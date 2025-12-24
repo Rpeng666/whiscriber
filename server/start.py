@@ -78,7 +78,7 @@ def setup_environment():
 
 def main():
     """主函数"""
-    parser = argparse.ArgumentParser(description="AI-Video-Transcriber")
+    parser = argparse.ArgumentParser(description="whiscriber")
     parser.add_argument("--prod", action="store_true", help="Enable production mode (disables hot-reload)")
     parser.add_argument("--port", type=int, default=int(os.getenv("PORT", 8000)), help="Port to run the server on")
     args = parser.parse_args()

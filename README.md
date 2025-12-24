@@ -1,6 +1,6 @@
 English | [简体中文](./README_zh.md)
 
-# AI Video Transcriber (Flutter + Python)
+# whiscriber (whisper + transciber)
 
 This project is a cross-platform application to transcribe, summarize, and translate videos. It uses a Flutter client for the user interface and a Python backend for video processing and AI model inference.
 

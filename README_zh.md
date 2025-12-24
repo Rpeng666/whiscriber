@@ -1,6 +1,6 @@
 [English](./README.md) | 简体中文
 
-# AI 视频转录器 (Flutter + Python)
+#  whiscriber (whisper + transciber)
 
 本项目是一个跨平台应用程序，用于视频的转录、摘要和翻译。它使用 Flutter 客户端作为用户界面，并使用 Python 后端进行视频处理和 AI 模型推理。
 
