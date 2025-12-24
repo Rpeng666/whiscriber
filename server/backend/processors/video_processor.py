@@ -2,7 +2,7 @@ import os
 import yt_dlp
 import logging
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Dict, Any
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +27,7 @@ class VideoProcessor:
             'noplaylist': True,  # 强制只下载单个视频，不下载播放列表
         }
     
-    async def download_video_file(self, url: str, output_dir: Path, progress_callback=None) -> tuple[str, str]:
+    async def download_video_file(self, url: str, output_dir: Path, progress_callback=None) -> Dict[str, Any]:
         """
         下载视频文件 (MP4)
         
@@ -37,7 +37,7 @@ class VideoProcessor:
             progress_callback: 进度回调函数 (d: dict) -> None
             
         Returns:
-            (文件路径, 视频标题)
+            Dict containing: path, title, duration, thumbnail, width, height
         """
         try:
             output_dir.mkdir(exist_ok=True, parents=True)
@@ -68,13 +68,14 @@ class VideoProcessor:
                 'noprogress': True, # Explicitly disable progress bar output to stdout
                 'logger': YdlLogger(), # Redirect logs to avoid stdout pollution
                 'progress_hooks': [_progress_hook],
+                'writethumbnail': True, # Download thumbnail
             }
             
             logger.info(f"开始下载视频文件: {url}")
             
+            info = None
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 info = await asyncio.to_thread(ydl.extract_info, url, False)
-                video_title = info.get('title', 'unknown')
                 await asyncio.to_thread(ydl.download, [url])
                 
             # 查找生成的文件
@@ -86,13 +87,36 @@ class VideoProcessor:
             else:
                 # 找其他后缀
                 for file in output_dir.glob(f"video_{unique_id}.*"):
+                    # Exclude thumbnail files
+                    if file.suffix.lower() in ['.jpg', '.jpeg', '.png', '.webp']:
+                        continue
                     found_file = str(file)
                     break
             
             if not found_file:
                 raise Exception("Video file not found after download")
+
+            # Find thumbnail
+            thumbnail_path = None
+            for ext in ['jpg', 'jpeg', 'png', 'webp']:
+                thumb = output_dir / f"video_{unique_id}.{ext}"
+                if thumb.exists():
+                    thumbnail_path = str(thumb)
+                    break
+            
+            # If no local thumbnail, use the URL from info
+            thumbnail_url = info.get('thumbnail')
                 
-            return found_file, video_title
+            return {
+                "path": found_file,
+                "title": info.get('title', 'unknown'),
+                "duration": info.get('duration', 0),
+                "thumbnail_path": thumbnail_path,
+                "thumbnail_url": thumbnail_url,
+                "width": info.get('width'),
+                "height": info.get('height'),
+                "uploader": info.get('uploader'),
+            }
             
         except Exception as e:
             logger.error(f"Video download failed: {e}")

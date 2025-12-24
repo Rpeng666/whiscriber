@@ -9,6 +9,12 @@ import docx
 import markdown
 import srt
 import litellm
+
+# Force UTF-8 for stdout/stderr to avoid encoding issues on Windows
+if sys.platform.startswith('win'):
+    sys.stdout.reconfigure(encoding='utf-8')
+    sys.stderr.reconfigure(encoding='utf-8')
+
 from xhtml2pdf import pisa
 from urllib.parse import quote
 from dotenv import load_dotenv
@@ -123,8 +129,8 @@ async def handle_download_video(req_id: int, params: Dict[str, Any]):
         if not download_dir.exists():
             download_dir.mkdir(parents=True, exist_ok=True)
             
-        file_path, title = await video_processor.download_video_file(url, download_dir, progress_callback=progress_callback)
-        send_response({"id": req_id, "result": {"path": file_path, "title": title}})
+        result_data = await video_processor.download_video_file(url, download_dir, progress_callback=progress_callback)
+        send_response({"id": req_id, "result": result_data})
     except Exception as e:
         logger.error(f"Download video failed: {e}")
         send_response({"id": req_id, "error": str(e)})
